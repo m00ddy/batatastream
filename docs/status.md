@@ -17,8 +17,11 @@ A Spark pipeline that classifies prompts into four labels: `jailbreak`, `prompt_
 | #6 | `numpy` added (needed by `pyspark.ml`) | mo |
 | #7 | Data folder defaults to `data/` even when `BATATA_DATA_DIR` is empty | mo |
 
-**Pending:** mo is running dedup on the real data now. The drop rates and the final
-`curated/` row counts are not in yet; this file will be updated with them.
+| #9 | Dedup rewritten with banded MinHash LSH: Spark's built-in MinHash join never finished on the templated WildJailbreak prompts (open, CI green, mo is merging) | mo |
+
+**Dedup result on the real data:** 341,878 rows in `clean/` -> **334,280 in `curated/`**
+(7,598 dropped, 2.2%). `data/curated` is ready to use. You need PR #9 on `main` for
+`scripts/download_data.sh` to finish the dedup step on the full data.
 
 ## The data contract (please review: Ali and Omar did not review PR #3)
 Read these three files; they are short and everything you build depends on them.
@@ -53,7 +56,8 @@ Each person downloads the data themselves:
    `data/raw`, `data/clean`, `data/curated`. `export BATATA_DATA_DIR=data` is no longer
    needed. **ml/ and serving/ read `data/curated`** (Parquet, partitioned by `source`).
 
-Row counts after normalise (`clean/`, about 340k rows, before dedup):
+Row counts after normalise (`clean/`, 341,878 rows, before dedup; dedup removes 2.2%
+overall, so per-label counts in `curated/` are slightly lower):
 
 | label | rows | where from |
 |-------|-----:|------------|
@@ -93,7 +97,7 @@ Row counts after normalise (`clean/`, about 340k rows, before dedup):
    `confluent-kafka` (or any dependency or docker-compose service) needs mo's approval.
 
 **mo (A, `ingest/`)**
-1. Finish the dedup run and post the numbers here.
+1. Merge PR #9 (dedup fix). Dedup on the real data is done.
 2. Decide the Kafka design with Omar (message schema goes in `common/` via its own PR).
 3. Streaming ingest (replay producer into Kafka).
 
