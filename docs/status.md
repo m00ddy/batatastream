@@ -8,7 +8,7 @@ A Spark pipeline that classifies prompts into four labels: `jailbreak`, `prompt_
 `direct_harmful`, `benign`. UPB Big Data course project. **Everything is due Dec 24**
 (report, code, demo), earlier than the official January deadline.
 
-## Done (merged on `main`)
+## Done (merged on `main`, except #9)
 | PR | What | Owner |
 |----|------|-------|
 | #3 | Shared labels, label mapping, row schema, data zone paths in `common/` | mo |
@@ -16,7 +16,6 @@ A Spark pipeline that classifies prompts into four labels: `jailbreak`, `prompt_
 | #5 | Exact + MinHash LSH dedup, `clean/` -> `curated/` (`ingest/dedup.py`) | mo |
 | #6 | `numpy` added (needed by `pyspark.ml`) | mo |
 | #7 | Data folder defaults to `data/` even when `BATATA_DATA_DIR` is empty | mo |
-
 | #9 | Dedup rewritten with banded MinHash LSH: Spark's built-in MinHash join never finished on the templated WildJailbreak prompts (open, CI green, mo is merging) | mo |
 
 **Dedup result on the real data:** 341,878 rows in `clean/` -> **334,280 in `curated/`**
