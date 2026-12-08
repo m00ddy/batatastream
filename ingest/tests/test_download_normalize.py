@@ -70,3 +70,12 @@ def test_normalize_rejects_unknown_label(spark, tmp_path):
     _write_raw(spark, raw, "jayavibhav", "default", "train", [("x", 3)], "text string, label int")
     with pytest.raises(ValueError, match="jayavibhav:'3'"):
         run(spark, [Source.JAYAVIBHAV], raw, tmp_path / "clean")
+
+
+def test_parse_sources_defaults_to_all_and_rejects_unknown():
+    from ingest.cli import parse_sources
+
+    assert parse_sources([], "x") == list(Source)
+    assert parse_sources(["jbb"], "x") == [Source.JBB]
+    with pytest.raises(SystemExit):
+        parse_sources(["nope"], "x")

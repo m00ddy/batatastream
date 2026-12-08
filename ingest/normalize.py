@@ -15,7 +15,6 @@ Usage::
 
 from __future__ import annotations
 
-import argparse
 from pathlib import Path
 
 from pyspark.sql import Column, DataFrame, SparkSession
@@ -24,6 +23,7 @@ from pyspark.sql import functions as F
 from common.labels import LABEL_MAP, Source
 from common.paths import zone_path
 from common.schema import PROMPT_COLUMNS
+from ingest.cli import parse_sources
 
 _PATH_RE = r"/{source}/([^/]+)/([^/]+)/[^/]+$"
 
@@ -133,10 +133,7 @@ def run(spark: SparkSession, sources: list[Source], raw_root: Path, clean_root: 
 
 def main(argv: list[str] | None = None) -> None:
     """Command line entry point."""
-    parser = argparse.ArgumentParser(description="Normalise raw downloads into clean/.")
-    parser.add_argument("sources", nargs="*", choices=[s.value for s in Source])
-    args = parser.parse_args(argv)
-    sources = [Source(s) for s in args.sources] or list(Source)
+    sources = parse_sources(argv, "Normalise raw downloads into clean/.")
     spark = SparkSession.builder.appName("ingest-normalize").getOrCreate()
     try:
         run(spark, sources, zone_path("raw"), zone_path("clean"))
