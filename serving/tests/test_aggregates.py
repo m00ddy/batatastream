@@ -18,7 +18,6 @@ def spark():
 
 
 def _curated(spark, rows):
-    """rows: (source, label, is_attack), padded out to the full PROMPT_SCHEMA."""
     from common.schema import PROMPT_SCHEMA
 
     ts = datetime(2026, 12, 8)

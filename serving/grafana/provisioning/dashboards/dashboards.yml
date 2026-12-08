@@ -1,5 +1,3 @@
-# Tells Grafana to load every dashboard JSON from serving/grafana/dashboards/,
-# mounted into the container at /var/lib/grafana/dashboards.
 apiVersion: 1
 
 providers:
