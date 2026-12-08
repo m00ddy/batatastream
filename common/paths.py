@@ -17,8 +17,12 @@ ZONES = ("raw", "clean", "curated")
 
 
 def data_dir() -> Path:
-    """Root data folder, from the ``BATATA_DATA_DIR`` env var (default ``./data``)."""
-    return Path(os.environ.get("BATATA_DATA_DIR", "data"))
+    """Root data folder, from the ``BATATA_DATA_DIR`` env var (default ``./data``).
+
+    An empty value counts as unset: ``.env.example`` ships ``BATATA_DATA_DIR=``, and
+    ``Path("")`` would put the zones in the current folder, outside the git-ignored ``data/``.
+    """
+    return Path(os.environ.get("BATATA_DATA_DIR") or "data")
 
 
 def zone_path(zone: str) -> Path:
