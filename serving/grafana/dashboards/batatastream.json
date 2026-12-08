@@ -1,0 +1,83 @@
+{
+  "uid": "batatastream",
+  "title": "batatastream",
+  "schemaVersion": 39,
+  "editable": true,
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "1. Malicious share",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "batatastream-pg" },
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 1 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT 100.0 * SUM(n) FILTER (WHERE is_attack) / SUM(n) AS \"malicious %\" FROM label_source_counts"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "barchart",
+      "title": "2. Attack types",
+      "gridPos": { "x": 6, "y": 0, "w": 9, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "batatastream-pg" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(label, 'unlabelled attack') AS label, SUM(n) AS prompts FROM label_source_counts WHERE is_attack GROUP BY 1 ORDER BY 2 DESC"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "3. Label x source",
+      "gridPos": { "x": 15, "y": 0, "w": 9, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "batatastream-pg" },
+      "fieldConfig": {
+        "defaults": { "custom": { "cellOptions": { "type": "color-background" } } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(label, 'unlabelled attack') AS label, SUM(n) FILTER (WHERE source = 'jbb') AS jbb, SUM(n) FILTER (WHERE source = 'wildjailbreak') AS wildjailbreak, SUM(n) FILTER (WHERE source = 'in_the_wild') AS in_the_wild, SUM(n) FILTER (WHERE source = 'jayavibhav') AS jayavibhav, SUM(n) FILTER (WHERE source = 'qualifire') AS qualifire FROM label_source_counts GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "text",
+      "title": "4. Tactic clusters",
+      "gridPos": { "x": 0, "y": 8, "w": 8, "h": 6 },
+      "options": { "mode": "markdown", "content": "Waiting for the clustering output (B and A)." }
+    },
+    {
+      "id": 5,
+      "type": "text",
+      "title": "5. Trends over time",
+      "gridPos": { "x": 8, "y": 8, "w": 8, "h": 6 },
+      "options": { "mode": "markdown", "content": "Waiting for the Kafka design: the data has no dates, so trends come from the stream." }
+    },
+    {
+      "id": 6,
+      "type": "text",
+      "title": "6. Live stream",
+      "gridPos": { "x": 16, "y": 8, "w": 8, "h": 6 },
+      "options": { "mode": "markdown", "content": "Waiting for the Kafka design." }
+    }
+  ]
+}

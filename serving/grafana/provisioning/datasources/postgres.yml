@@ -1,0 +1,17 @@
+# Grafana connection to the serving Postgres database, loaded when Grafana starts.
+# Host, database and user must match the Postgres service once it is added to
+# docker-compose (not agreed yet). The password comes from POSTGRES_PASSWORD (.env).
+apiVersion: 1
+
+datasources:
+  - name: batatastream
+    uid: batatastream-pg
+    type: grafana-postgresql-datasource
+    url: postgres:5432
+    user: batata
+    isDefault: true
+    jsonData:
+      database: batatastream
+      sslmode: disable
+    secureJsonData:
+      password: ${POSTGRES_PASSWORD}
