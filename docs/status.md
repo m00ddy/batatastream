@@ -8,7 +8,7 @@ A Spark pipeline that classifies prompts into four labels: `jailbreak`, `prompt_
 `direct_harmful`, `benign`. UPB Big Data course project. **Everything is due Dec 24**
 (report, code, demo), earlier than the official January deadline.
 
-## Done (merged on `main`, except #9)
+## Done (merged on `main`)
 | PR | What | Owner |
 |----|------|-------|
 | #3 | Shared labels, label mapping, row schema, data zone paths in `common/` | mo |
@@ -16,11 +16,11 @@ A Spark pipeline that classifies prompts into four labels: `jailbreak`, `prompt_
 | #5 | Exact + MinHash LSH dedup, `clean/` -> `curated/` (`ingest/dedup.py`) | mo |
 | #6 | `numpy` added (needed by `pyspark.ml`) | mo |
 | #7 | Data folder defaults to `data/` even when `BATATA_DATA_DIR` is empty | mo |
-| #9 | Dedup rewritten with banded MinHash LSH: Spark's built-in MinHash join never finished on the templated WildJailbreak prompts (open, CI green, mo is merging) | mo |
+| #9 | Dedup rewritten with banded MinHash LSH: Spark's built-in MinHash join never finished on the templated WildJailbreak prompts | mo |
 
 **Dedup result on the real data:** 341,878 rows in `clean/` -> **334,280 in `curated/`**
-(7,598 dropped, 2.2%). `data/curated` is ready to use. You need PR #9 on `main` for
-`scripts/download_data.sh` to finish the dedup step on the full data.
+(7,598 dropped, 2.2%). **The batch ingest pipeline (download, normalise, dedup) is
+complete**: pull `main`, run `scripts/download_data.sh`, and read `data/curated`.
 
 ## The data contract (please review: Ali and Omar did not review PR #3)
 Read these three files; they are short and everything you build depends on them.
@@ -96,9 +96,8 @@ overall, so per-label counts in `curated/` are slightly lower):
    `confluent-kafka` (or any dependency or docker-compose service) needs mo's approval.
 
 **mo (A, `ingest/`)**
-1. Merge PR #9 (dedup fix). Dedup on the real data is done.
-2. Decide the Kafka design with Omar (message schema goes in `common/` via its own PR).
-3. Streaming ingest (replay producer into Kafka).
+1. Decide the Kafka design with Omar (message schema goes in `common/` via its own PR).
+2. Streaming ingest (replay producer into Kafka).
 
 ## Workflow reminders
 - One task per branch from the latest `main`, named like `feat/ml-tfidf-features`.
