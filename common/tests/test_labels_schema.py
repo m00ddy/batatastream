@@ -1,5 +1,7 @@
 """Tests for the shared labels, schema and paths."""
 
+from pathlib import Path
+
 import pytest
 
 from common.labels import LABEL_MAP, Label, Source, map_label
@@ -62,6 +64,8 @@ def test_zone_path(monkeypatch, tmp_path):
     assert zone_path("curated") == tmp_path / "curated"
     with pytest.raises(ValueError):
         zone_path("gold")
+    monkeypatch.setenv("BATATA_DATA_DIR", "")
+    assert zone_path("raw") == Path("data") / "raw"
 
 
 @pytest.mark.spark
