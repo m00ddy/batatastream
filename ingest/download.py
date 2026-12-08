@@ -17,7 +17,6 @@ Usage::
 
 from __future__ import annotations
 
-import argparse
 import json
 import logging
 import os
@@ -30,6 +29,7 @@ from pathlib import Path
 
 from common.labels import Source
 from common.paths import zone_path
+from ingest.cli import parse_sources
 
 log = logging.getLogger(__name__)
 
@@ -124,13 +124,11 @@ def download_source(source: Source, raw_root: Path, token: str | None) -> list[P
 
 def main(argv: list[str] | None = None) -> None:
     """Command line entry point."""
-    parser = argparse.ArgumentParser(description="Download source datasets to the raw zone.")
-    parser.add_argument("sources", nargs="*", choices=[s.value for s in Source])
-    args = parser.parse_args(argv)
+    sources = parse_sources(argv, "Download source datasets to the raw zone.")
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     token = os.environ.get("HF_TOKEN") or None
-    for name in args.sources or [s.value for s in Source]:
-        download_source(Source(name), zone_path("raw"), token)
+    for source in sources:
+        download_source(source, zone_path("raw"), token)
 
 
 if __name__ == "__main__":
