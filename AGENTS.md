@@ -7,6 +7,9 @@ one folder: `ingest/` (A, mo), `ml/` (B), `serving/` (C). `common/` is shared.
 
 Ask your human which role they are before you change anything, if you don't know.
 
+**Read [`docs/status.md`](docs/status.md) first:** where the project stands, the data
+contract, and what each person should do next.
+
 ## Hard rules
 1. **Never push to `main`, never merge, never force push** to a branch you did not create.
 2. **Branch from the latest `main`, one task per branch.** Name it
