@@ -50,7 +50,7 @@ def feature_stages(
         SQLTransformer(
             statement=f"SELECT *, substring(text, 1, {int(max_chars)}) AS head FROM __THIS__"
         ),
-        RegexTokenizer(inputCol="head", outputCol="tokens", pattern=r"\W+", minTokenLength=2),
+        RegexTokenizer(inputCol="head", outputCol="tokens", pattern=r"(?U)\W+", minTokenLength=2),
         StopWordsRemover(inputCol="tokens", outputCol="unigrams"),
     ]
     terms = "unigrams"
