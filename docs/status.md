@@ -1,6 +1,6 @@
 # Project status and next steps
 
-**Last updated: 2026-12-08.** Read this before starting any task. mo's agent keeps it up to
+**Last updated: 2026-12-11.** Read this before starting any task. mo's agent keeps it up to
 date; if something here looks wrong or stale, tell your human and ask mo instead of guessing.
 
 ## Goal and deadline
@@ -17,6 +17,8 @@ A Spark pipeline that classifies prompts into four labels: `jailbreak`, `prompt_
 | #6 | `numpy` added (needed by `pyspark.ml`) | mo |
 | #7 | Data folder defaults to `data/` even when `BATATA_DATA_DIR` is empty | mo |
 | #9 | Dedup rewritten with banded MinHash LSH: Spark's built-in MinHash join never finished on the templated WildJailbreak prompts | mo |
+| #10 | `ml/data.py` (read `curated/`, train / validation / hold-out split) and `ml/features.py` (TF-IDF stages) | Ali |
+| #11 | `serving/aggregates.py` (summary table job), Postgres table SQL, Grafana provisioning and a six-panel dashboard skeleton | Omar |
 
 **Dedup result on the real data:** 341,878 rows in `clean/` -> **334,280 in `curated/`**
 (7,598 dropped, 2.2%). **The batch ingest pipeline (download, normalise, dedup) is
@@ -46,6 +48,38 @@ What the columns mean in practice:
 
 **If you disagree with any of this, open an issue or a PR now**, not after models are
 trained on it. Changes to `common/` need all three of us to agree first, then a separate PR.
+
+## What ml/ and serving/ have so far
+**`ml/` (PR #10)**
+- `ml.data.load_curated(spark)` reads `data/curated`. `split_train_validation(df)` returns
+  `(train, validation, hold_out)`.
+- **Hold-out = `eval_only` rows (Qualifire) plus all JBB rows** (100 harmful, 100 benign).
+  JBB is held out by `ml/` (`HELD_OUT_SOURCES`), not flagged in the schema; it follows the
+  plan of using JBB as a test set. Never train on hold-out rows.
+- Validation is a 10% slice chosen by a hash of `id` (same on every run). It comes from the
+  same datasets as train, so its scores are optimistic: per-source and hold-out scores count.
+- `ml.features.feature_stages()` / `build_pipeline(classifier)`: Spark ML stages (first 4,000
+  chars, tokenizer, stop words, bigrams, `HashingTF` 2^16, `IDF`) that read `text` and write
+  `features`. The fitted `PipelineModel` carries its own features, so streaming can reuse it.
+- **Known bug, fix next:** the tokenizer pattern `\W+` is ASCII only, so Chinese or Cyrillic
+  prompts (common in In-the-Wild) get no tokens and `café` becomes `caf`. Change it to
+  `(?U)\W+` in `ml/features.py` before training the first model.
+
+**`serving/` (PR #11)**
+- `python -m serving.aggregates` reads `data/curated` and writes the summary table
+  `label_source_counts` (`source, label, is_attack, n`) as Parquet to
+  `data/serving/label_source_counts` (12 rows on the real data). `data/serving/` is
+  serving's own output, not one of the shared zones in `common/paths.py`.
+- `serving/sql/tables.sql`: the matching Postgres table. `serving/grafana/`: Postgres
+  datasource (password from `POSTGRES_PASSWORD`), dashboard provisioning, six panels.
+  Panels 1 to 3 (malicious share, attack types, label x source) query the table; they show
+  **dataset counts, not model predictions**. Panels 4 to 6 (clusters, trends, live stream)
+  are placeholders.
+- **Not working end to end yet:** there are no Postgres or Grafana docker-compose services
+  and nothing loads the Parquet table into Postgres (needs the JDBC driver or a small
+  loader). Each of these needs mo's approval first. The dashboard has never been loaded in a
+  running Grafana; the datasource settings (`postgres:5432`, db `batatastream`, user
+  `batata`) are placeholders that the future service must match.
 
 ## Data (not in git)
 Each person downloads the data themselves:
@@ -81,16 +115,20 @@ overall, so per-label counts in `curated/` are slightly lower):
 
 ## Next steps per person
 **Ali (B, `ml/`)**
-1. Features (e.g. TF-IDF, n-grams) and MLlib models trained on `data/curated`, excluding
-   `eval_only` rows from training.
-2. An eval script that prints metrics per label and per source (and attack-vs-benign on
+1. Fix the tokenizer pattern (`(?U)\W+`, see above) in a small `fix(ml)` PR.
+2. A baseline MLlib model on `build_pipeline(...)` trained on the `train` split (consider
+   class weights).
+3. An eval script that prints metrics per label and per source (and attack-vs-benign on
    Qualifire). **The weekly Wednesday eval report fails until this exists**, so this is the
    first priority once a baseline model trains.
-3. Later, with mo: clustering and emerging-pattern detection.
+4. Later, with mo: clustering and emerging-pattern detection.
 
 **Omar (C, `serving/`)**
-1. Dashboard (Streamlit or Grafana) and the scalability experiment (1/2/4/8 cores).
-2. The Kafka design is **still open**; nothing is decided yet. Proposals to discuss with
+1. Dashboard: Grafana skeleton is merged. Next, propose the Postgres and Grafana
+   docker-compose services and the Parquet -> Postgres load to mo (needs approval), then
+   check that the dashboard loads in a running Grafana. Later, panels on model predictions.
+2. The scalability experiment (1/2/4/8 cores).
+3. The Kafka design is **still open**; nothing is decided yet. Proposals to discuss with
    mo: topic `prompts` with 6 to 8 partitions, JSON messages, how `event_time` is set
    (send time vs Kafka record timestamp), whether labels travel in the message. Adding
    `confluent-kafka` (or any dependency or docker-compose service) needs mo's approval.
