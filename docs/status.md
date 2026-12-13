@@ -1,6 +1,6 @@
 # Project status and next steps
 
-**Last updated: 2026-12-11.** Read this before starting any task. mo's agent keeps it up to
+**Last updated: 2026-12-13.** Read this before starting any task. mo's agent keeps it up to
 date; if something here looks wrong or stale, tell your human and ask mo instead of guessing.
 
 ## Goal and deadline
@@ -122,20 +122,23 @@ overall, so per-label counts in `curated/` are slightly lower):
    Qualifire). **The weekly Wednesday eval report fails until this exists**, so this is the
    first priority once a baseline model trains.
 4. Later, with mo: clustering and emerging-pattern detection.
+5. Kafka: confirm decision 3 in [`kafka-design.md`](kafka-design.md) (the saved model reads
+   only `text`), and save the fitted `PipelineModel` so the streaming job can load it.
 
 **Omar (C, `serving/`)**
 1. Dashboard: Grafana skeleton is merged. Next, propose the Postgres and Grafana
    docker-compose services and the Parquet -> Postgres load to mo (needs approval), then
    check that the dashboard loads in a running Grafana. Later, panels on model predictions.
 2. The scalability experiment (1/2/4/8 cores).
-3. The Kafka design is **still open**; nothing is decided yet. Proposals to discuss with
-   mo: topic `prompts` with 6 to 8 partitions, JSON messages, how `event_time` is set
-   (send time vs Kafka record timestamp), whether labels travel in the message. Adding
-   `confluent-kafka` (or any dependency or docker-compose service) needs mo's approval.
+3. The Kafka design is **proposed, not yet agreed**: read [`kafka-design.md`](kafka-design.md)
+   and reply to mo (decisions 1 to 4 and 7 concern you). The message schema is in its own
+   `common/` PR (`common/stream.py`). You own the streaming consumer job.
 
 **mo (A, `ingest/`)**
-1. Decide the Kafka design with Omar (message schema goes in `common/` via its own PR).
-2. Streaming ingest (replay producer into Kafka).
+1. Agree [`kafka-design.md`](kafka-design.md) with Omar and Ali, merge the `common/`
+   message schema PR.
+2. Compose `kafka` service and dependencies (infra PR), then `ingest.replay` (see the plan
+   at the end of `kafka-design.md`).
 
 ## Workflow reminders
 - One task per branch from the latest `main`, named like `feat/ml-tfidf-features`.
