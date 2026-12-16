@@ -1,6 +1,6 @@
 # Kafka design (proposal)
 
-**Status: proposal, 2026-12-13.** Needs a yes from mo (ingest) and Omar (serving); Ali (ml)
+**Status: proposal, 2026-12-13. Omar agreed to 1, 2, 4 and 7 on 2026-12-16.** Needs a yes from mo (ingest) and Omar (serving); Ali (ml)
 should check decision 3. Each decision has a recommendation, so a reply of "OK to all" or
 "OK except N" is enough. The code for decisions 1 to 4 is in the `common/` PR
 (`common/stream.py`). Background: theory brief 03 (Kafka and streaming).
@@ -97,6 +97,9 @@ shuffled so sources mix. For the scalability experiment, replay all of `curated/
 | `org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3` | Spark's Kafka source, needed by any Spark consumer. Loaded with `spark.jars.packages` (downloaded from Maven on first start), must match pyspark 3.5.3 | yes, no alternative |
 | docker-compose `kafka` (`apache/kafka:3.9.2`, KRaft single node, 512 MB heap) + `kafka-init` | the broker | yes; 3.9 over 4.x because Spark 3.5's Kafka client is 3.4 and 3.9 is the safe pairing |
 
+The streaming job also needs `postgres` and `grafana` compose services and the Postgres JDBC
+driver (to write from `foreachBatch`). Omar proposes those in his own `serving/` infra PR.
+
 Without `confluent-kafka`, the producer could write chunks with Spark's Kafka sink once per
 second; it works, but each chunk is a Spark job, so it is clunkier and less smooth.
 
@@ -117,5 +120,6 @@ theory brief, section 8; set `KAFKA_BOOTSTRAP` accordingly).
 2. Dec 15 to 16 (mo): `chore(infra)` PR with the compose `kafka` + `kafka-init` services and
    the two dependencies; verify with the console producer and consumer.
 3. Dec 16 to 18 (mo): `feat(ingest)` PR `python -m ingest.replay --rate 20 --rows holdout`.
-4. Dec 17 to 20 (Omar): `feat(serving)` streaming job and the live panels.
-5. Dec 20 to 22 (Omar): scalability runs at 1/2/4/8 cores with an unpaced replay.
+4. Dec 16 to 17 (Omar): compose `postgres` + `grafana` services and the JDBC driver.
+5. Dec 17 to 20 (Omar): `feat(serving)` streaming job and the live panels.
+6. Dec 20 to 22 (Omar): scalability runs at 1/2/4/8 cores with an unpaced replay.
