@@ -21,3 +21,12 @@ CREATE TABLE IF NOT EXISTS prediction_counts (
     predicted_label TEXT,
     n               BIGINT      NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS clusters (
+    cluster          INTEGER          NOT NULL,
+    size             BIGINT           NOT NULL,
+    top_terms        TEXT             NOT NULL,
+    main_label       TEXT             NOT NULL,
+    main_label_share DOUBLE PRECISION NOT NULL,
+    real_user_heavy  BOOLEAN          NOT NULL
+);
