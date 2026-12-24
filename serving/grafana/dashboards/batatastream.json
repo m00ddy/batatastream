@@ -3,15 +3,32 @@
   "title": "batatastream",
   "schemaVersion": 39,
   "editable": true,
-  "time": { "from": "now-6h", "to": "now" },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
       "title": "1. Malicious share",
-      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 8 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "batatastream-pg" },
-      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 1 }, "overrides": [] },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "batatastream-pg"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1
+        },
+        "overrides": []
+      },
       "targets": [
         {
           "refId": "A",
@@ -26,8 +43,16 @@
       "id": 2,
       "type": "barchart",
       "title": "2. Attack types",
-      "gridPos": { "x": 6, "y": 0, "w": 9, "h": 8 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "batatastream-pg" },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 9,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "batatastream-pg"
+      },
       "targets": [
         {
           "refId": "A",
@@ -42,10 +67,24 @@
       "id": 3,
       "type": "table",
       "title": "3. Label x source",
-      "gridPos": { "x": 15, "y": 0, "w": 9, "h": 8 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "batatastream-pg" },
+      "gridPos": {
+        "x": 15,
+        "y": 0,
+        "w": 9,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "batatastream-pg"
+      },
       "fieldConfig": {
-        "defaults": { "custom": { "cellOptions": { "type": "color-background" } } },
+        "defaults": {
+          "custom": {
+            "cellOptions": {
+              "type": "color-background"
+            }
+          }
+        },
         "overrides": []
       },
       "targets": [
@@ -60,24 +99,137 @@
     },
     {
       "id": 4,
-      "type": "text",
+      "type": "table",
       "title": "4. Tactic clusters",
-      "gridPos": { "x": 0, "y": 8, "w": 8, "h": 6 },
-      "options": { "mode": "markdown", "content": "Waiting for the clustering output (B and A)." }
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 11
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "batatastream-pg"
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prompts"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 80
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "main label"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 140
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "share"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 70
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "note"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 220
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT top_terms AS \"top terms\", size AS prompts, main_label AS \"main label\", main_label_share AS share, CASE WHEN real_user_heavy THEN 'more real users (tentative)' ELSE '' END AS note FROM clusters WHERE size >= 100 ORDER BY size DESC"
+        }
+      ]
     },
     {
       "id": 5,
-      "type": "text",
+      "type": "timeseries",
       "title": "5. Trends over time",
-      "gridPos": { "x": 8, "y": 8, "w": 8, "h": 6 },
-      "options": { "mode": "markdown", "content": "Waiting for the Kafka design: the data has no dates, so trends come from the stream." }
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "batatastream-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT window_start AS time, predicted_label AS metric, SUM(n) AS prompts FROM prediction_counts WHERE $__timeFilter(window_start) GROUP BY 1, 2 ORDER BY 1"
+        }
+      ]
     },
     {
       "id": 6,
-      "type": "text",
+      "type": "table",
       "title": "6. Live stream",
-      "gridPos": { "x": 16, "y": 8, "w": 8, "h": 6 },
-      "options": { "mode": "markdown", "content": "Waiting for the Kafka design." }
+      "gridPos": {
+        "x": 12,
+        "y": 19,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "batatastream-pg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT event_time, source, label, predicted_label FROM predictions ORDER BY event_time DESC LIMIT 20"
+        }
+      ]
     }
-  ]
+  ],
+  "refresh": "5s"
 }
